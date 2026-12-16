@@ -1,1 +1,56 @@
-test
+name: Build Pinky iPhone IPA (unsigned)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Pinky version tag (without v)
+        default: "2026.1216.4"
+        required: true
+      bundle_id:
+        description: Bundle ID matching your provisioning profile
+        default: "cc.diygod.pinky.standalone"
+        required: true
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Show Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          xcodebuild -version
+      - name: Download official iPhone kit
+        run: |
+          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v${{ inputs.version }}/pinky-iphone-${{ inputs.version }}.tar.gz"
+          tar xzf kit.tar.gz
+          ls pinky-iphone
+      - name: Build unsigned
+        run: |
+          cd pinky-iphone
+          xcodebuild -project Pinky.xcodeproj -target Pinky \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ../DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            DEVELOPMENT_TEAM= \
+            PINKY_BUNDLE_ID="${{ inputs.bundle_id }}" \
+            build
+      - name: Package IPA
+        run: |
+          APP=$(find DerivedData -name "Pinky.app" -path "*Release-iphoneos*" | head -1)
+          echo "APP=$APP"
+          test -n "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Pinky-unsigned.ipa Payload
+          cp pinky-iphone/build/gen/Pinky.entitlements . || true
+          cp pinky-iphone/build/gen/PinkyTunnel.entitlements . || true
+          ls -lh Pinky-unsigned.ipa
+          unzip -l Pinky-unsigned.ipa | head -30
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pinky-unsigned-ipa
+          path: |
+            Pinky-unsigned.ipa
+            Pinky.entitlements
+            PinkyTunnel.entitlements
