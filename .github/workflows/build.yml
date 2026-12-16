@@ -62,7 +62,7 @@ jobs:
             PinkyTunnel.entitlements
   build-retry1:
     needs: build
-    if: always() && needs.build.result == 'failure'
+    if: always() && needs.build.result != 'success'
     runs-on: macos-latest
     steps:
       - name: Show Xcode
@@ -113,7 +113,7 @@ jobs:
             PinkyTunnel.entitlements
   build-retry2:
     needs: build-retry1
-    if: always() && needs.build-retry1.result == 'failure'
+    if: always() && needs.build-retry1.result != 'success'
     runs-on: macos-latest
     steps:
       - name: Show Xcode
@@ -164,7 +164,7 @@ jobs:
             PinkyTunnel.entitlements
   build-retry3:
     needs: build-retry2
-    if: always() && needs.build-retry2.result == 'failure'
+    if: always() && needs.build-retry2.result != 'success'
     runs-on: macos-latest
     steps:
       - name: Show Xcode
