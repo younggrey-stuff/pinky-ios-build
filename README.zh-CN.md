@@ -1,5 +1,7 @@
 # pinky-ios-build
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 用 GitHub Actions 在 macOS 云机器上编译 [Pinky](https://github.com/DIYgod/pinky) 的 iPhone 端 App，产出未签名 IPA，供自有证书（p12 + 描述文件）签名安装。
 
 ## 为什么需要这个仓库
