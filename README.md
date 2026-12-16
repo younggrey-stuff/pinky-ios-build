@@ -1,39 +1,41 @@
 # pinky-ios-build
 
-用 GitHub Actions 在 macOS 云机器上编译 [Pinky](https://github.com/DIYgod/pinky) 的 iPhone 端 App，产出未签名 IPA，供自有证书（p12 + 描述文件）签名安装。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-## 为什么需要这个仓库
+Build the iPhone app of [Pinky](https://github.com/DIYgod/pinky) on a macOS cloud machine with GitHub Actions, producing an unsigned IPA to sign and install with your own certificate (p12 + provisioning profile).
 
-Pinky 是 DIYgod 开源的手机 Agent 工具，让 AI Agent 通过 MCP 操作真实的 iPhone 或安卓手机。它的 iPhone 端 App（Pinky on the iPhone）官方只提供源码包，不发布现成 IPA，正常流程是在 Mac 上用 Xcode 编译安装。
+## Why this repo exists
 
-没有 Mac 时，可以用这个仓库借 GitHub 的 macOS 机器云端编译，再用自己的证书签名。
+Pinky is DIYgod's open-source phone agent tool that lets an AI agent operate a real iPhone or Android phone over MCP. Its iPhone app (Pinky on the iPhone) is only published as a source kit, with no ready-made IPA. The normal flow is to build and install it from a Mac with Xcode.
 
-## 它做什么
+Without a Mac, this repo borrows GitHub's macOS machines to build it in the cloud, and you sign it with your own certificate.
 
-手动触发工作流后，它会：
+## What it does
 
-1. 从 Pinky 官方 Release 下载对应版本的 iPhone 源码包（`pinky-iphone-<版本>.tar.gz`）
-2. 用 Xcode 未签名编译完整版 App（含 packet-tunnel 网络扩展和灵动岛扩展）
-3. 打包成 `Pinky-unsigned.ipa`，连同两个 entitlements 文件一起作为 Artifact 上传
+When you trigger the workflow manually, it:
 
-## 怎么用
+1. Downloads the iPhone source kit (`pinky-iphone-<version>.tar.gz`) from Pinky's official release
+2. Builds the full app unsigned with Xcode, including the packet-tunnel network extension and the Live Activity extension
+3. Packages it as `Pinky-unsigned.ipa` and uploads it as an artifact together with the two entitlements files
 
-1. 打开仓库的 **Actions** 页，选择 **Build Pinky iPhone IPA (unsigned)**，点 **Run workflow**
-2. 参数：
-   - `version`：Pinky 版本号，不带 `v`，默认 `2026.1216.4`
-   - `bundle_id`：与你的描述文件匹配的 Bundle ID。描述文件是通配的就保持默认 `cc.diygod.pinky.standalone`，写死的就改成你的
-3. 运行成功后，在该次运行页面底部的 **Artifacts** 下载 `Pinky-unsigned-ipa`
-4. 解压后用自己的 p12 证书 + 描述文件签名 IPA 并安装到 iPhone
+## How to use
 
-## 签名前须知
+1. Open the repo's **Actions** page, choose **Build Pinky iPhone IPA (unsigned)**, and click **Run workflow**
+2. Inputs:
+   - `version`: Pinky version without the `v`, default `2026.1216.4`
+   - `bundle_id`: the Bundle ID matching your provisioning profile. Keep the default `cc.diygod.pinky.standalone` for a wildcard profile, or change it to yours
+3. When the run succeeds, download `Pinky-unsigned-ipa` from **Artifacts** at the bottom of the run page
+4. Unzip it, sign the IPA with your p12 certificate and provisioning profile, and install it on your iPhone
 
-- 完整版 App 带 packet-tunnel 网络扩展，描述文件必须包含 `com.apple.developer.networking.networkextension` 权限，且 App ID 开了 NetworkExtension 能力。个人免费团队签不了这个能力，需要付费开发者账号或企业证书。
-- App 有三个包：主 App、Tunnel 扩展（Bundle ID 加 `.tunnel`）、灵动岛扩展（加 `.activity`），描述文件要能覆盖这三个 ID，通配描述文件最省事。
-- 签名工具如果支持自定义 entitlements，选 Artifact 里的 `Pinky.entitlements`；Tunnel 扩展用 `PinkyTunnel.entitlements`。
-- iOS 27 及以上不需要在手机上装这个 App，桌面端 Pinky 可直接控制。iOS 17.4–26 需要它才能点击和打字。
+## Before you sign
 
-## 说明
+- The full app carries a packet-tunnel network extension. Your provisioning profile must include the `com.apple.developer.networking.networkextension` entitlement, and the App ID must have the NetworkExtension capability. A free personal team cannot sign this capability; you need a paid developer account or an enterprise certificate.
+- The app has three bundles: the main app, the Tunnel extension (Bundle ID plus `.tunnel`), and the Live Activity extension (plus `.activity`). Your profile must cover all three IDs; a wildcard profile is easiest.
+- If your signing tool supports custom entitlements, use `Pinky.entitlements` from the artifact for the app and `PinkyTunnel.entitlements` for the Tunnel extension.
+- On iOS 27 and later you do not need this app on the phone; desktop Pinky controls it directly. On iOS 17.4 to 26 it is required for taps and typing.
 
-- 本仓库只包含一个编译工作流，不包含 Pinky 源码。源码在构建时从官方 Release 下载。
-- Pinky 采用 Apache-2.0 协议，版权归原作者 DIYgod 所有。本仓库与 Pinky 官方无关。
-- 编译产物仅供个人设备自签使用，请勿分发签名后的 IPA。
+## Notes
+
+- This repo contains only a build workflow, not Pinky's source. The source is downloaded from the official release at build time.
+- Pinky is Apache-2.0 licensed, copyright DIYgod. This repo is not affiliated with Pinky.
+- Build artifacts are for signing and installing on your own device. Do not redistribute signed IPAs.
