@@ -5,7 +5,7 @@ on:
       version:
         description: Pinky version tag (without v), empty = latest release
         default: ""
-        required: true
+        required: false
       bundle_id:
         description: Bundle ID matching your provisioning profile
         default: "cc.diygod.pinky.standalone"
