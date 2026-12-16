@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Pinky version tag (without v)
-        default: "2026.1216.10"
+        description: Pinky version tag (without v), empty = latest release
+        default: ""
         required: true
       bundle_id:
         description: Bundle ID matching your provisioning profile
@@ -12,15 +12,22 @@ on:
         required: true
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Show Xcode
         run: |
           ls /Applications | grep -i xcode || true
           xcodebuild -version
       - name: Download official iPhone kit
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v${{ inputs.version }}/pinky-iphone-${{ inputs.version }}.tar.gz"
+          VERSION="$INPUT_VERSION"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(curl -fsSL https://api.github.com/repos/DIYgod/pinky/releases/latest | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+          fi
+          echo "Building Pinky $VERSION"
+          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v$VERSION/pinky-iphone-$VERSION.tar.gz"
           tar xzf kit.tar.gz
           ls pinky-iphone
       - name: Build unsigned
@@ -55,16 +62,23 @@ jobs:
             PinkyTunnel.entitlements
   build-retry1:
     needs: build
-    if: failure()
-    runs-on: macos-15
+    if: always() && needs.build.result == 'failure'
+    runs-on: macos-latest
     steps:
       - name: Show Xcode
         run: |
           ls /Applications | grep -i xcode || true
           xcodebuild -version
       - name: Download official iPhone kit
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v${{ inputs.version }}/pinky-iphone-${{ inputs.version }}.tar.gz"
+          VERSION="$INPUT_VERSION"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(curl -fsSL https://api.github.com/repos/DIYgod/pinky/releases/latest | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+          fi
+          echo "Building Pinky $VERSION"
+          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v$VERSION/pinky-iphone-$VERSION.tar.gz"
           tar xzf kit.tar.gz
           ls pinky-iphone
       - name: Build unsigned
@@ -99,16 +113,23 @@ jobs:
             PinkyTunnel.entitlements
   build-retry2:
     needs: build-retry1
-    if: failure()
-    runs-on: macos-26
+    if: always() && needs.build-retry1.result == 'failure'
+    runs-on: macos-latest
     steps:
       - name: Show Xcode
         run: |
           ls /Applications | grep -i xcode || true
           xcodebuild -version
       - name: Download official iPhone kit
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v${{ inputs.version }}/pinky-iphone-${{ inputs.version }}.tar.gz"
+          VERSION="$INPUT_VERSION"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(curl -fsSL https://api.github.com/repos/DIYgod/pinky/releases/latest | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+          fi
+          echo "Building Pinky $VERSION"
+          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v$VERSION/pinky-iphone-$VERSION.tar.gz"
           tar xzf kit.tar.gz
           ls pinky-iphone
       - name: Build unsigned
@@ -143,7 +164,7 @@ jobs:
             PinkyTunnel.entitlements
   build-retry3:
     needs: build-retry2
-    if: failure()
+    if: always() && needs.build-retry2.result == 'failure'
     runs-on: macos-latest
     steps:
       - name: Show Xcode
@@ -151,8 +172,15 @@ jobs:
           ls /Applications | grep -i xcode || true
           xcodebuild -version
       - name: Download official iPhone kit
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v${{ inputs.version }}/pinky-iphone-${{ inputs.version }}.tar.gz"
+          VERSION="$INPUT_VERSION"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(curl -fsSL https://api.github.com/repos/DIYgod/pinky/releases/latest | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))")
+          fi
+          echo "Building Pinky $VERSION"
+          curl -fL -o kit.tar.gz "https://github.com/DIYgod/pinky/releases/download/v$VERSION/pinky-iphone-$VERSION.tar.gz"
           tar xzf kit.tar.gz
           ls pinky-iphone
       - name: Build unsigned
